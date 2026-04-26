@@ -32,7 +32,14 @@ wss.on('connection', (ws) => {
             subscriptions.get(data.channel).add(ws);
             console.log(`Client subscribed to ${data.channel}`);
         }
-    })
+        else if (data.action === 'unsubscribeAll'){
+            subscriptions.forEach((clientsSet, channelName) => {
+                clientsSet.delete(ws);
+                console.log(`Client unsubscribed from ${channelName}`);
+            });
+        }; 
+    });
+
 
     ws.on('close', () => {
         subscriptions.forEach((channel) => {
