@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Notification Server</title>
+</head>
+<body>
+    <h1>Notification Server</h1>
+    
+    <div>
+        <h3>Available Channels:</h3>
+        <button onclick="subscribe('alerts')">Subscribe to Alerts</button>
+        <button onclick="subscribe('sports')">Subscribe to Sports</button>
+        <button onclick="subscribe('gaming')">Subscribe to Gaming</button>
+    </div>
+    
+    <hr>
+    <h3>Live Messages:</h3>
+    <div id="messages"></div>
+
+<script>
+    const ws = new WebSocket('ws://localhost:3000');
+
+    ws.onopen = () => {
+        console.log("Connected to server");
+        // Auto-subscribe to alerts as a default
+        subscribe('alerts');
+    }
+
+    function subscribe(channelName) {
+        ws.send(JSON.stringify({action: 'subscribe', channel: channelName}));
+
+        
+        const p = document.createElement('p');
+        p.style.color = "gray";
+        p.innerHTML = `<em>Subscribed to listening on <b>${channelName}</b></em>`;
+        document.getElementById('messages').appendChild(p);
+    }
+
+    ws.onmessage = (event) => {
+        const data = JSON.parse(event.data);
+
+       const p = document.createElement('p');
+       p.innerHTML = `<strong>[${data.channel}]:</strong> ${data.message}`;
+
+       document.getElementById('messages').appendChild(p);
+    }
+</script>
+</body>
+</html>
